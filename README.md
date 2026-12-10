@@ -6,7 +6,7 @@ A responsive, single-page restaurant website prototype for Swaad Cafe, Mandi Bah
 - Next.js 16 App Router
 - React 19
 - TypeScript
-- Custom responsive CSS
+- Custom responsive CSS with a Material 3-inspired design system
 
 ## Run locally
 Requires Node.js 20.9 or newer.
@@ -17,6 +17,10 @@ npm run dev
 ```
 
 Open http://localhost:3000.
+
+## Design system
+- Material 3-inspired color roles, rounded shapes, tonal surfaces, elevation, accessible focus states and responsive navigation.
+- Swaad brand identity retained through forest green, warm gold and cream.
 
 ## Included
 - Brand styling inspired by the supplied Instagram profile screenshot: black, gold, deep green and warm cream.

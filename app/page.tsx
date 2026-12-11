@@ -34,14 +34,16 @@ export default function HomePage(){
   const [menuStatus,setMenuStatus]=useState<"loading"|"live"|"fallback">("loading");
   const [filter,setFilter]=useState<Category>("all");
   const [cart,setCart]=useState<Record<number,number>>({});
+  const [cartReady,setCartReady]=useState(false);
   const [cartOpen,setCartOpen]=useState(false);
   const [menuOpen,setMenuOpen]=useState(false);
   const [toast,setToast]=useState("");
   useEffect(()=>{
     const saved=window.localStorage.getItem("swaad-cafe-cart");
     if(saved){try{setCart(JSON.parse(saved) as Record<number,number>)}catch{window.localStorage.removeItem("swaad-cafe-cart")}}
+    setCartReady(true);
   },[]);
-  useEffect(()=>{window.localStorage.setItem("swaad-cafe-cart",JSON.stringify(cart))},[cart]);
+  useEffect(()=>{if(cartReady)window.localStorage.setItem("swaad-cafe-cart",JSON.stringify(cart))},[cart,cartReady]);
   useEffect(()=>{
     const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -54,7 +56,7 @@ export default function HomePage(){
         const byId=new Map(dishes.map(d=>[d.id,d]));
         setMenuItems(rows.map(row=>{
           const base=byId.get(row.id===17?1:row.id===18?14:row.id);
-          return {id:row.id,name:row.name.replace(/ \\(Rs\\. \\d+\\)/,""),category:row.category,price:row.price,note:base?.note||"Freshly prepared at Swaad Cafe",image:base?.image||dishes[0].image,featured:base?.featured};
+          return {id:row.id,name:row.name.replace(/ \(Rs\. \d+\)/,""),category:row.category,price:row.price,note:base?.note||"Freshly prepared at Swaad Cafe",image:base?.image||dishes[0].image,featured:base?.featured};
         }));
         setMenuStatus("live");
       }).catch(()=>{if(active)setMenuStatus("fallback")});

@@ -33,7 +33,7 @@ async function checkAdmin(request: NextRequest): Promise<AuthCheck> {
 }
 
 function denied(result: AuthCheck) {
-  if (result.ok) return NextResponse.json({ error: "Unexpected authorization state." }, { status: 500 });
+  if (result.ok === true) return NextResponse.json({ error: "Unexpected authorization state." }, { status: 500 });
   return NextResponse.json(
     { error: "Admin access required.", diagnostic: result.reason, upstreamStatus: result.upstreamStatus },
     { status: result.reason === "missing_server_environment_variable" ? 503 : 401 },

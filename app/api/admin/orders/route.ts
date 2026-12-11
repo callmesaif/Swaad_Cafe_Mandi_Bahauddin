@@ -27,7 +27,6 @@ async function isAdmin(request: NextRequest): Promise<boolean> {
     {
       headers: {
         apikey: serviceKey,
-        Authorization: "Bearer " + serviceKey,
       },
       cache: "no-store",
     }
@@ -48,7 +47,7 @@ export async function GET(request: NextRequest) {
   const response = await fetch(
     url + "/rest/v1/orders?select=*,order_items(*)&order=created_at.desc&limit=100",
     {
-      headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
+      headers: { apikey: serviceKey },
       cache: "no-store",
     }
   );
@@ -76,7 +75,6 @@ export async function PATCH(request: NextRequest) {
       method: "PATCH",
       headers: {
         apikey: serviceKey,
-        Authorization: "Bearer " + serviceKey,
         "Content-Type": "application/json",
         Prefer: "return=representation",
       },

@@ -237,3 +237,4 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.menu-sync-note{max-width:1200px;margin:-12px auto 18px;color:var(--md-on-surface-variant);font-size:12px;}

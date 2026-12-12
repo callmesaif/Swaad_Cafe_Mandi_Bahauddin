@@ -38,6 +38,10 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [analyticsPeriod, setAnalyticsPeriod] = useState("daily");
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   async function load(access: string) {
     setBusy(true);
@@ -119,6 +123,9 @@ export default function AdminPage() {
     setSearch("");
     setStatusFilter("all");
     setDateFilter("all");
+    setFromDate("");
+    setToDate("");
+    setDetailId(null);
   }
 
   const today = dateKey(new Date().toISOString());
@@ -143,6 +150,9 @@ export default function AdminPage() {
     return orders.filter((order) => {
       if (statusFilter !== "all" && order.status !== statusFilter) return false;
       if (dateFilter !== "all" && new Date(order.created_at) < cutoff) return false;
+      const orderDay = dateKey(order.created_at);
+      if (fromDate && orderDay < fromDate) return false;
+      if (toDate && orderDay > toDate) return false;
       if (!query) return true;
       return [
         order.customer_name,
@@ -151,7 +161,55 @@ export default function AdminPage() {
         order.id.slice(0, 8),
       ].some((value) => value.toLowerCase().includes(query));
     });
-  }, [orders, search, statusFilter, dateFilter]);
+  }, [orders, search, statusFilter, dateFilter, fromDate, toDate]);
+
+  const analytics = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now);
+    if (analyticsPeriod === "daily") start.setDate(start.getDate() - 6);
+    if (analyticsPeriod === "weekly") start.setDate(start.getDate() - 27);
+    if (analyticsPeriod === "monthly") start.setMonth(start.getMonth() - 5, 1);
+    start.setHours(0, 0, 0, 0);
+    const buckets = new Map<string, { label: string; orders: number; revenue: number }>();
+    for (let i = 0; i < (analyticsPeriod === "daily" ? 7 : analyticsPeriod === "weekly" ? 4 : 6); i++) {
+      const point = new Date(start);
+      if (analyticsPeriod === "daily") point.setDate(start.getDate() + i);
+      if (analyticsPeriod === "weekly") point.setDate(start.getDate() + i * 7);
+      if (analyticsPeriod === "monthly") point.setMonth(start.getMonth() + i, 1);
+      const key = analyticsPeriod === "monthly"
+        ? `${point.getFullYear()}-${String(point.getMonth()+1).padStart(2,"0")}`
+        : analyticsPeriod === "weekly"
+          ? dateKey(point)
+          : dateKey(point);
+      const label = analyticsPeriod === "monthly"
+        ? point.toLocaleDateString("en-PK", { month: "short", year: "2-digit" })
+        : analyticsPeriod === "weekly"
+          ? point.toLocaleDateString("en-PK", { day: "numeric", month: "short" })
+          : point.toLocaleDateString("en-PK", { weekday: "short", day: "numeric" });
+      buckets.set(key, { label, orders: 0, revenue: 0 });
+    }
+    orders.forEach((order) => {
+      if (order.status === "cancelled") return;
+      const date = new Date(order.created_at);
+      let key = dateKey(date);
+      if (analyticsPeriod === "monthly") key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+      if (analyticsPeriod === "weekly") {
+        const weekStart = new Date(date);
+        weekStart.setHours(0,0,0,0);
+        weekStart.setDate(weekStart.getDate() - ((weekStart.getDay()+6)%7));
+        key = dateKey(weekStart);
+      }
+      const bucket = buckets.get(key);
+      if (bucket) { bucket.orders += 1; bucket.revenue += Number(order.subtotal || 0); }
+    });
+    const values = [...buckets.values()];
+    return {
+      values,
+      totalOrders: values.reduce((sum, item) => sum + item.orders, 0),
+      revenue: values.reduce((sum, item) => sum + item.revenue, 0),
+      peak: Math.max(1, ...values.map((item) => item.revenue)),
+    };
+  }, [orders, analyticsPeriod]);
 
   if (!token) {
     return (
@@ -177,7 +235,7 @@ export default function AdminPage() {
           <a href="/" className="admin-back">← Swaad Cafe</a>
           <p className="eyebrow">STAFF DASHBOARD</p>
           <h1>Business <em>overview</em></h1>
-          <p className="admin-hint">Figures are based on the latest 100 orders loaded from the system.</p>
+          <p className="admin-hint">Figures and reports use the latest 1,000 orders loaded from the system.</p>
         </div>
         <div className="admin-actions">
           <button className="filter" onClick={() => token && load(token)} disabled={busy}>{busy ? "Loading…" : "↻ Refresh"}</button>
@@ -203,8 +261,10 @@ export default function AdminPage() {
         <div className="admin-toolbar">
           <label className="admin-search"><span>Search</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Customer, phone or order ID" /></label>
           <label className="admin-select"><span>Status</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{statuses.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}</select></label>
-          <label className="admin-select"><span>Date range</span><select value={dateFilter} onChange={(event) => setDateFilter(event.target.value)}><option value="all">All dates</option><option value="today">Today</option><option value="7days">Last 7 days</option><option value="30days">Last 30 days</option></select></label>
-          <button className="filter admin-clear" onClick={() => { setSearch(""); setStatusFilter("all"); setDateFilter("all"); }}>Clear filters</button>
+          <label className="admin-select"><span>Quick date range</span><select value={dateFilter} onChange={(event) => setDateFilter(event.target.value)}><option value="all">All dates</option><option value="today">Today</option><option value="7days">Last 7 days</option><option value="30days">Last 30 days</option></select></label>
+          <label className="admin-date-field"><span>From</span><input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label>
+          <label className="admin-date-field"><span>To</span><input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label>
+          <button className="filter admin-clear" onClick={() => { setSearch(""); setStatusFilter("all"); setDateFilter("all"); setFromDate(""); setToDate(""); }}>Clear filters</button>
         </div>
 
         <section className="admin-orders">
@@ -225,9 +285,40 @@ export default function AdminPage() {
               <div className="admin-lines">{order.order_items?.map((item, index) => <div key={index}><span>{item.item_name} × {item.quantity}</span><b>{money(item.line_total)}</b></div>)}</div>
               {order.notes && <p className="admin-meta">Note: {order.notes}</p>}
               <div className="admin-total"><span>Total</span><b>{money(order.subtotal)}</b></div>
+              <button className="admin-detail-toggle" onClick={() => setDetailId(detailId === order.id ? null : order.id)} aria-expanded={detailId === order.id}>
+                {detailId === order.id ? "Hide full details −" : "View full details +"}
+              </button>
+              {detailId === order.id && <div className="admin-detail-panel">
+                <div><span>Full order ID</span><b>{order.id}</b></div>
+                <div><span>Placed on</span><b>{new Date(order.created_at).toLocaleString()}</b></div>
+                <div><span>Fulfilment</span><b>{order.fulfillment_type === "delivery" ? "Home delivery" : "Pickup"}</b></div>
+                <div><span>Customer phone</span><b>{order.phone}</b></div>
+                {order.delivery_address && <div><span>Delivery address</span><b>{order.delivery_address}</b></div>}
+                {order.notes && <div><span>Customer notes</span><b>{order.notes}</b></div>}
+                <div><span>Line items</span><b>{order.order_items?.length || 0} item types</b></div>
+              </div>}
             </article>
           ))}
           {filteredOrders.length === 0 && <div className="admin-empty"><strong>No matching orders</strong><span>Try changing the search or filters.</span></div>}
+        </section>
+
+        <section className="admin-analytics">
+          <div className="admin-section-heading">
+            <div><p className="eyebrow">PERFORMANCE</p><h2>Sales <em>analytics</em></h2></div>
+            <label className="admin-select"><span>Report period</span><select value={analyticsPeriod} onChange={(event) => setAnalyticsPeriod(event.target.value)}><option value="daily">Daily · 7 days</option><option value="weekly">Weekly · 4 weeks</option><option value="monthly">Monthly · 6 months</option></select></label>
+          </div>
+          <div className="analytics-summary">
+            <article><span>Orders in period</span><strong>{analytics.totalOrders}</strong></article>
+            <article><span>Revenue in period</span><strong>{money(analytics.revenue)}</strong></article>
+          </div>
+          <div className="analytics-chart" role="img" aria-label={`Revenue chart for selected ${analyticsPeriod} period`}>
+            {analytics.values.map((item) => <div className="analytics-bar-wrap" key={item.label}>
+              <strong>{money(item.revenue)}</strong>
+              <div className="analytics-bar-track"><i style={{ height: `${Math.max(item.revenue ? 8 : 0, item.revenue / analytics.peak * 100)}%` }} /></div>
+              <span>{item.label}</span><small>{item.orders} orders</small>
+            </div>)}
+          </div>
+          <p className="admin-hint">Cancelled orders are excluded. Reports reflect the latest 1,000 orders currently loaded.</p>
         </section>
       </section>
     </main>

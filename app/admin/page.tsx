@@ -23,8 +23,8 @@ type Order = {
 
 const statuses = ["pending", "accepted", "preparing", "ready", "completed", "cancelled"];
 const money = (n: number) => "Rs. " + n.toLocaleString("en-PK");
-const dateKey = (value: string) => {
-  const date = new Date(value);
+const dateKey = (value: string | Date) => {
+  const date = typeof value === "string" ? new Date(value) : value;
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 

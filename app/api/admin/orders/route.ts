@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
   const auth = await checkAdmin(request);
   if (auth.ok === false) return denied(auth);
   const response = await fetch(
-    url + "/rest/v1/orders?select=*,order_items(*)&order=created_at.desc&limit=100",
+    url + "/rest/v1/orders?select=*,order_items(*)&order=created_at.desc&limit=1000",
     { headers: { apikey: serviceKey }, cache: "no-store" },
   );
   return NextResponse.json(await response.json(), { status: response.status });

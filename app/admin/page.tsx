@@ -170,6 +170,7 @@ export default function AdminPage() {
     if (analyticsPeriod === "weekly") start.setDate(start.getDate() - 27);
     if (analyticsPeriod === "monthly") start.setMonth(start.getMonth() - 5, 1);
     start.setHours(0, 0, 0, 0);
+    if (analyticsPeriod === "weekly") start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
     const buckets = new Map<string, { label: string; orders: number; revenue: number }>();
     for (let i = 0; i < (analyticsPeriod === "daily" ? 7 : analyticsPeriod === "weekly" ? 4 : 6); i++) {
       const point = new Date(start);

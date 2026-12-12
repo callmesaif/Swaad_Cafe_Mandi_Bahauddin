@@ -1,3 +1,24 @@
+
+/* Admin dashboard phase 1 */
+.admin-notice{max-width:1100px;margin:22px auto 0}
+.admin-stats{max-width:1100px;margin:28px auto 34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.admin-stat{background:var(--paper);border:1px solid var(--md-outline-variant);border-radius:18px;padding:20px;box-shadow:var(--md-shadow);display:flex;flex-direction:column;gap:8px}
+.admin-stat span{font-size:12px;color:var(--md-on-surface-variant);font-weight:700}
+.admin-stat strong{font:600 clamp(22px,2.4vw,31px) var(--sans);color:var(--md-primary);overflow-wrap:anywhere}
+.admin-stat small{font-size:11px;color:var(--md-on-surface-variant)}
+.admin-workspace{max-width:1100px;margin:0 auto}
+.admin-section-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.admin-section-heading h2{font:500 clamp(30px,4vw,42px)/1.1 var(--serif);margin:0}
+.admin-section-heading h2 em{color:var(--md-primary)}
+.admin-toolbar{display:grid;grid-template-columns:minmax(220px,1.6fr) minmax(140px,.8fr) minmax(150px,.9fr) auto;gap:10px;align-items:end;background:var(--paper);border:1px solid var(--md-outline-variant);border-radius:18px;padding:14px;margin-bottom:18px}
+.admin-search,.admin-select{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--md-on-surface-variant);font-weight:700}
+.admin-search input,.admin-select select{width:100%;min-height:42px;border:1px solid var(--md-outline-variant);border-radius:10px;background:#fffdf8;padding:9px 11px;color:var(--md-on-surface);font:inherit;font-size:13px}
+.admin-clear{min-height:42px;white-space:nowrap}
+.admin-empty{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;padding:48px 20px;border:1px dashed var(--md-outline-variant);border-radius:18px;color:var(--md-on-surface-variant);text-align:center}
+.admin-empty strong{font:500 24px var(--serif);color:var(--md-on-surface)}
+.admin-empty span{font-size:13px}
+@media(max-width:760px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px auto}.admin-stat{padding:15px}.admin-toolbar{grid-template-columns:1fr 1fr}.admin-search{grid-column:1/-1}.admin-clear{width:100%}.admin-section-heading{align-items:start;flex-direction:column}}
+@media(max-width:420px){.admin-toolbar{grid-template-columns:1fr}.admin-search{grid-column:auto}}
 /* Material 3-inspired visual system for Swaad Cafe.
    Brand palette: forest green primary, warm gold tertiary, cream surfaces. */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');

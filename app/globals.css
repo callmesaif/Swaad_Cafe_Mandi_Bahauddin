@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+
 
 /* Admin dashboard phase 1 */
 .admin-notice{max-width:1100px;margin:22px auto 0}
@@ -21,8 +23,6 @@
 @media(max-width:420px){.admin-toolbar{grid-template-columns:1fr}.admin-search{grid-column:auto}}
 /* Material 3-inspired visual system for Swaad Cafe.
    Brand palette: forest green primary, warm gold tertiary, cream surfaces. */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
-
 :root {
   color-scheme: light;
   --black: #151914;

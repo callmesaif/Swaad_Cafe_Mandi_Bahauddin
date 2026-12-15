@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
 
 
 /* Admin dashboard phase 1 */
@@ -339,11 +339,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 @media(max-width:560px){.admin-tabs{margin-top:20px}.menu-editor,.menu-inventory{padding:17px}.menu-inventory-filters{grid-template-columns:1fr}.menu-inventory-item{grid-template-columns:1fr auto}.menu-inventory-item .menu-live,.menu-inventory-item .menu-hidden{justify-self:start}.menu-item-actions{grid-column:1/-1}}
 
 
+@font-face{font-family:'Jameel Noori Nastaleeq';src:url('/fonts/jameel-noori-nastaleeq-regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap;}
+
 /* English / Urdu language switcher */
 .language-toggle{border:1px solid var(--md-outline-variant);background:var(--paper);color:var(--md-primary);border-radius:999px;padding:9px 14px;font:700 12px var(--sans);cursor:pointer;white-space:nowrap}
 .language-toggle:hover{background:var(--md-primary-container)}
-body[data-language="ur"]{font-family:'Noto Nastaliq Urdu',serif;line-height:2}
-body[data-language="ur"] .logo-type,body[data-language="ur"] .topline,body[data-language="ur"] .food-title>b,body[data-language="ur"] .visit-card b,body[data-language="ur"] .language-toggle,body[data-language="ur"] .order-button{font-family:Roboto,'Noto Nastaliq Urdu',sans-serif}
+body[data-language="ur"]{font-family:'Jameel Noori Nastaleeq',serif;line-height:2}
+body[data-language="ur"] .logo-type,body[data-language="ur"] .topline,body[data-language="ur"] .food-title>b,body[data-language="ur"] .visit-card b,body[data-language="ur"] .language-toggle,body[data-language="ur"] .order-button{font-family:Roboto,'Jameel Noori Nastaleeq',sans-serif}
 body[data-language="ur"] .hero-content,body[data-language="ur"] .intro-copy,body[data-language="ur"] .section-head,body[data-language="ur"] .feature-copy,body[data-language="ur"] .visit-heading,body[data-language="ur"] .visit-card,body[data-language="ur"] .food-info,body[data-language="ur"] .cart,body[data-language="ur"] .checkout-form,body[data-language="ur"] .footer{ text-align:right }
 body[data-language="ur"] .hero-kicker{flex-direction:row-reverse}
 body[data-language="ur"] .hero-ctas{flex-direction:row-reverse}

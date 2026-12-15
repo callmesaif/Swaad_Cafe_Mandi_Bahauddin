@@ -7,7 +7,10 @@ type AuthCheck = { ok: true } | { ok: false; reason: string; upstreamStatus?: nu
 
 async function checkAdmin(request: NextRequest): Promise<AuthCheck> {
   const authorization = request.headers.get("authorization");
-  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : authorization;
+  // Some hosting/proxy layers may not expose Authorization consistently to route handlers.
+  // Accept the same short-lived Supabase session token via a dedicated custom header too.
+  const customToken = request.headers.get("x-admin-access-token");
+  const token = customToken || (authorization?.startsWith("Bearer ") ? authorization.slice(7) : authorization);
   if (!token) return { ok:false, reason:"missing_user_access_token" };
   if (!url || !serviceKey || !publishableKey) return { ok:false, reason:"missing_server_environment_variable" };
   let userResponse: Response;

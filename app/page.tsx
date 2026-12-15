@@ -62,11 +62,9 @@ export default function HomePage(){
   },[]);
   useEffect(()=>{if(cartReady)window.localStorage.setItem("swaad-cafe-cart",JSON.stringify(cart))},[cart,cartReady]);
   useEffect(()=>{
-    const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if(!url||!key){setMenuStatus("fallback");return}
     let active=true;
-    fetch(`${url}/rest/v1/menu_items?select=id,name,category,price,is_available&is_available=eq.true&order=id.asc`,{headers:{apikey:key,Authorization:`Bearer ${key}`}})
+    // Use a server-side catalogue endpoint so customer reads do not depend on anonymous RLS policies.
+    fetch("/api/menu",{cache:"no-store"})
       .then(async response=>{if(!response.ok)throw new Error("Menu request failed");return response.json()})
       .then((rows:Array<{id:number;name:string;category:Exclude<Category,"all">;price:number;is_available:boolean}>)=>{
         if(!active||!Array.isArray(rows)||!rows.length)return;

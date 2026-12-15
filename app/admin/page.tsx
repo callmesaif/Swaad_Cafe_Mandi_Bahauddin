@@ -72,15 +72,32 @@ export default function AdminPage() {
     }
   }
 
-  async function loadMenu(access: string) {
+  async function loadMenu(access?: string) {
     setMenuBusy(true); setMenuError("");
     try {
-      const response = await fetch("/api/admin/menu", { headers: { Authorization: "Bearer " + access }, cache: "no-store" });
+      // Read the live Supabase session at request time instead of relying on
+      // a possibly stale React state value during hydration or tab changes.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const liveToken = sessionData.session?.access_token || access || token;
+      if (sessionError || !liveToken) {
+        throw new Error("Your admin session is missing or expired. Please sign out and sign in again.");
+      }
+      const response = await fetch("/api/admin/menu", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${liveToken}`, Accept: "application/json" },
+        cache: "no-store",
+      });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to load menu");
+      if (!response.ok) {
+        const detail = data?.diagnostic ? ` (${data.diagnostic})` : "";
+        throw new Error((data?.error || "Unable to load menu") + detail);
+      }
       setMenuItems(Array.isArray(data) ? data : []);
-    } catch (err) { setMenuError(err instanceof Error ? err.message : "Unable to load menu"); }
-    finally { setMenuBusy(false); }
+    } catch (err) {
+      setMenuError(err instanceof Error ? err.message : "Unable to load menu");
+    } finally {
+      setMenuBusy(false);
+    }
   }
 
   async function saveMenuItem(event: React.FormEvent) {

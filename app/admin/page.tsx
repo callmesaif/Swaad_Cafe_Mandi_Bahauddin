@@ -8,6 +8,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
 );
 
+type MenuItem = { id:number; name:string; category:"breakfast"|"bbq"|"wraps"|"sides"; price:number; is_available:boolean };
 type Order = {
   id: string;
   customer_name: string;
@@ -33,6 +34,15 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuBusy, setMenuBusy] = useState(false);
+  const [menuError, setMenuError] = useState("");
+  const [menuSuccess, setMenuSuccess] = useState("");
+  const [menuSearch, setMenuSearch] = useState("");
+  const [menuCategoryFilter, setMenuCategoryFilter] = useState("all");
+  const [editingMenuId, setEditingMenuId] = useState<number | null>(null);
+  const [menuForm, setMenuForm] = useState({ name:"", category:"breakfast" as MenuItem["category"], price:"", is_available:true });
+  const [activeTab, setActiveTab] = useState<"orders"|"menu">("orders");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
@@ -62,6 +72,79 @@ export default function AdminPage() {
     }
   }
 
+  async function loadMenu(access?: string) {
+    setMenuBusy(true); setMenuError("");
+    try {
+      // Read the live Supabase session at request time instead of relying on
+      // a possibly stale React state value during hydration or tab changes.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const liveToken = sessionData.session?.access_token || access || token;
+      if (sessionError || !liveToken) {
+        throw new Error("Your admin session is missing or expired. Please sign out and sign in again.");
+      }
+      const response = await fetch("/api/admin/menu", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${liveToken}`, "X-Admin-Access-Token": liveToken, Accept: "application/json" },
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const detail = data?.diagnostic ? ` (${data.diagnostic})` : "";
+        throw new Error((data?.error || "Unable to load menu") + detail);
+      }
+      setMenuItems(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setMenuError(err instanceof Error ? err.message : "Unable to load menu");
+    } finally {
+      setMenuBusy(false);
+    }
+  }
+
+  async function saveMenuItem(event: React.FormEvent) {
+    event.preventDefault(); if (!token) return;
+    setMenuBusy(true); setMenuError(""); setMenuSuccess("");
+    try {
+      const response = await fetch("/api/admin/menu", {
+        method: editingMenuId === null ? "POST" : "PATCH",
+        headers: { Authorization: "Bearer " + token, "X-Admin-Access-Token": token, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...(editingMenuId === null ? {} : { id: editingMenuId }), name: menuForm.name.trim(), category: menuForm.category, price: Number(menuForm.price), is_available: menuForm.is_available }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save menu item");
+      await loadMenu(token); setEditingMenuId(null);
+      setMenuForm({ name:"", category:"breakfast", price:"", is_available:true });
+      setMenuSuccess(editingMenuId === null ? "Menu item added successfully." : "Menu item updated successfully.");
+    } catch (err) { setMenuError(err instanceof Error ? err.message : "Could not save menu item"); }
+    finally { setMenuBusy(false); }
+  }
+
+  function editMenuItem(item: MenuItem) {
+    setEditingMenuId(item.id); setMenuForm({ name:item.name, category:item.category, price:String(item.price), is_available:item.is_available });
+    setMenuError(""); setMenuSuccess(""); window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  async function toggleMenuAvailability(item: MenuItem) {
+    if (!token) return; setMenuBusy(true); setMenuError(""); setMenuSuccess("");
+    try {
+      const response = await fetch("/api/admin/menu", { method:"PATCH", headers:{ Authorization:"Bearer "+token, "X-Admin-Access-Token":token, "Content-Type":"application/json" }, body:JSON.stringify({ id:item.id, is_available:!item.is_available }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not update availability");
+      await loadMenu(token); setMenuSuccess(`${item.name} is now ${item.is_available ? "hidden" : "available"} on the website.`);
+    } catch(err) { setMenuError(err instanceof Error ? err.message : "Availability update failed"); }
+    finally { setMenuBusy(false); }
+  }
+
+  async function deleteMenuItem(item: MenuItem) {
+    if (!token || !window.confirm(`Permanently delete ${item.name}? Existing order history will remain unchanged.`)) return;
+    setMenuBusy(true); setMenuError(""); setMenuSuccess("");
+    try {
+      const response = await fetch("/api/admin/menu?id="+item.id, { method:"DELETE", headers:{ Authorization:"Bearer "+token, "X-Admin-Access-Token":token } });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not delete menu item");
+      await loadMenu(token); setMenuSuccess(`${item.name} deleted.`);
+      if (editingMenuId === item.id) { setEditingMenuId(null); setMenuForm({ name:"", category:"breakfast", price:"", is_available:true }); }
+    } catch(err) { setMenuError(err instanceof Error ? err.message : "Delete failed"); }
+    finally { setMenuBusy(false); }
+  }
+
   useEffect(() => {
     let active = true;
     supabase.auth.getSession().then(async ({ data }) => {
@@ -69,6 +152,7 @@ export default function AdminPage() {
       setToken(data.session.access_token);
       try {
         await load(data.session.access_token);
+        await loadMenu(data.session.access_token);
       } catch {
         // Error is displayed by load().
       }
@@ -89,6 +173,7 @@ export default function AdminPage() {
     setToken(data.session.access_token);
     try {
       await load(data.session.access_token);
+      await loadMenu(data.session.access_token);
     } catch {
       // Error is displayed by load().
     } finally {
@@ -119,7 +204,7 @@ export default function AdminPage() {
   async function logout() {
     await supabase.auth.signOut();
     setToken(null);
-    setOrders([]);
+    setOrders([]); setMenuItems([]); setActiveTab("orders");
     setSearch("");
     setStatusFilter("all");
     setDateFilter("all");
@@ -246,6 +331,35 @@ export default function AdminPage() {
 
       {error && <p className="admin-error admin-notice">{error}</p>}
 
+      <nav className="admin-tabs" aria-label="Admin sections">
+        <button className={activeTab === "orders" ? "active" : ""} onClick={() => setActiveTab("orders")}>Orders & analytics</button>
+        <button className={activeTab === "menu" ? "active" : ""} onClick={() => { setActiveTab("menu"); if (token) loadMenu(token); }}>Menu management <span>{menuItems.length}</span></button>
+      </nav>
+
+      {activeTab === "menu" ? <section className="admin-workspace menu-manager">
+        <div className="admin-section-heading"><div><p className="eyebrow">LIVE WEBSITE CATALOGUE</p><h2>Menu <em>management</em></h2></div><span className="admin-count">{menuItems.length} items · {menuItems.filter(item=>item.is_available).length} live</span></div>
+        <div className="menu-manager-grid">
+          <form className="menu-editor" onSubmit={saveMenuItem}>
+            <p className="eyebrow">{editingMenuId === null ? "ADD A NEW DISH" : "EDIT MENU ITEM"}</p>
+            <h3>{editingMenuId === null ? "Create menu item" : "Update menu item"}</h3>
+            <label>Item name<input required minLength={2} maxLength={90} value={menuForm.name} onChange={e=>setMenuForm({...menuForm,name:e.target.value})} placeholder="e.g. Chicken Cheese Roll"/></label>
+            <label>Category<select value={menuForm.category} onChange={e=>setMenuForm({...menuForm,category:e.target.value as MenuItem["category"]})}><option value="breakfast">Breakfast</option><option value="bbq">BBQ</option><option value="wraps">Wraps & burgers</option><option value="sides">Sides & drinks</option></select></label>
+            <label>Price (PKR)<input required type="number" min="1" max="1000000" step="1" value={menuForm.price} onChange={e=>setMenuForm({...menuForm,price:e.target.value})} placeholder="e.g. 450"/></label>
+            <label className="menu-availability"><input type="checkbox" checked={menuForm.is_available} onChange={e=>setMenuForm({...menuForm,is_available:e.target.checked})}/> Show this item on the customer website</label>
+            {menuError && <p className="admin-error">{menuError}</p>}{menuSuccess && <p className="menu-success">{menuSuccess}</p>}
+            <button className="gold-button" disabled={menuBusy}>{menuBusy ? "Saving…" : editingMenuId === null ? "＋ Add menu item" : "Save changes"}</button>
+            {editingMenuId !== null && <button type="button" className="filter" onClick={()=>{setEditingMenuId(null);setMenuForm({name:"",category:"breakfast",price:"",is_available:true});setMenuError("");setMenuSuccess("");}}>Cancel editing</button>}
+            <p className="admin-hint">Changes are saved to Supabase and appear on the public menu automatically. Use availability to temporarily hide an item without deleting it.</p>
+          </form>
+          <div className="menu-inventory">
+            <div className="menu-inventory-head"><h3>Menu inventory</h3><button className="filter" onClick={()=>token&&loadMenu(token)} disabled={menuBusy}>{menuBusy?"Loading…":"↻ Refresh"}</button></div>
+            <div className="menu-inventory-filters"><input aria-label="Search menu items" value={menuSearch} onChange={e=>setMenuSearch(e.target.value)} placeholder="Search item…"/><select aria-label="Filter menu category" value={menuCategoryFilter} onChange={e=>setMenuCategoryFilter(e.target.value)}><option value="all">All categories</option><option value="breakfast">Breakfast</option><option value="bbq">BBQ</option><option value="wraps">Wraps & burgers</option><option value="sides">Sides & drinks</option></select></div>
+            <div className="menu-inventory-list">{menuItems.filter(item=>(menuCategoryFilter==="all"||item.category===menuCategoryFilter)&&item.name.toLowerCase().includes(menuSearch.toLowerCase())).map(item=><article className="menu-inventory-item" key={item.id}><div className="menu-item-copy"><b>{item.name}</b><span>{item.category} · #{item.id}</span></div><strong>{money(Number(item.price))}</strong><span className={item.is_available?"menu-live":"menu-hidden"}>{item.is_available?"Live":"Hidden"}</span><div className="menu-item-actions"><button className="filter" onClick={()=>editMenuItem(item)}>Edit</button><button className="filter" onClick={()=>toggleMenuAvailability(item)} disabled={menuBusy}>{item.is_available?"Hide":"Publish"}</button><button className="filter danger" onClick={()=>deleteMenuItem(item)} disabled={menuBusy}>Delete</button></div></article>)}
+              {!menuItems.length && <div className="admin-empty"><strong>No menu items found</strong><span>Add your first dish using the form.</span></div>}
+            </div>
+          </div>
+        </div>
+      </section> : <>
       <section className="admin-stats" aria-label="Order overview">
         <article className="admin-stat"><span>Total orders</span><strong>{stats.total}</strong><small>Latest 100 loaded</small></article>
         <article className="admin-stat"><span>Pending orders</span><strong>{stats.pending}</strong><small>Awaiting action</small></article>
@@ -322,6 +436,7 @@ export default function AdminPage() {
           <p className="admin-hint">Cancelled orders are excluded. Reports reflect the latest 1,000 orders currently loaded.</p>
         </section>
       </section>
+      </>}
     </main>
   );
 }

@@ -70,7 +70,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .topline-center { color: #e7e8d9; }
 .header { height: 80px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; background: #fffdf8; color: var(--md-on-surface); border-bottom: 1px solid var(--md-outline-variant); position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 3px rgba(20, 28, 20, .05); }
 .logo { display: flex; align-items: center; gap: 11px; }
-.logo-symbol { width: 46px; height: 46px; border: 1px solid var(--gold); border-radius: 16px; display: grid; place-items: center; color: var(--gold); background: #171c17; font: 700 27px var(--serif); }
+.logo-image { width: 48px; height: 48px; border: 1px solid var(--gold); border-radius: 50%; display: block; object-fit: contain; background: #fffdf4; padding: 3px; flex: 0 0 auto; }
 .logo-type b { display: block; color: var(--md-primary); font: 600 26px/.95 var(--serif); }
 .logo-type small { display: block; color: var(--md-on-surface-variant); font-size: 8px; letter-spacing: .18em; margin-top: 5px; }
 .nav { display: flex; gap: 8px; color: var(--md-on-surface-variant); font-size: 13px; letter-spacing: .01em; text-transform: none; }
@@ -206,7 +206,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
   .topline { padding: 0 4vw; font-size: 8px; }
   .topline-center { display: none; }
   .header { height: 72px; padding: 0 5vw; }
-  .logo-symbol { width: 40px; height: 40px; border-radius: 14px; }
+  .logo-image { width: 42px; height: 42px; }
   .logo-type b { font-size: 23px; }
   .mobile-menu { display: block; margin-left: auto; margin-right: 10px; }
   .nav { display: none; position: absolute; top: 72px; left: 12px; right: 12px; background: #fffdf8; border: 1px solid var(--md-outline-variant); border-radius: 20px; padding: 12px; flex-direction: column; gap: 4px; box-shadow: var(--md-shadow-hover); }

@@ -97,7 +97,8 @@ export default function HomePage(){
     if(saved){try{setCart(JSON.parse(saved) as Record<number,number>)}catch{window.localStorage.removeItem("swaad-cafe-cart")}}
     setCartReady(true);
   },[]);
-  useEffect(()=>{if(cartReady)window.localStorage.setItem("swaad-cafe-cart",JSON.stringify(cart))},[cart,cartReady]);\n  useEffect(()=>{document.documentElement.lang=language==="ur"?"ur":"en";document.documentElement.dir=language==="ur"?"rtl":"ltr";document.body.dataset.language=language;window.localStorage.setItem("swaad-cafe-language",language)},[language]);
+  useEffect(()=>{if(cartReady)window.localStorage.setItem("swaad-cafe-cart",JSON.stringify(cart))},[cart,cartReady]);
+  useEffect(()=>{document.documentElement.lang=language==="ur"?"ur":"en";document.documentElement.dir=language==="ur"?"rtl":"ltr";document.body.dataset.language=language;window.localStorage.setItem("swaad-cafe-language",language)},[language]);
   useEffect(()=>{
     let active=true;
     // Use a server-side catalogue endpoint so customer reads do not depend on anonymous RLS policies.

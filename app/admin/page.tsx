@@ -84,7 +84,7 @@ export default function AdminPage() {
       }
       const response = await fetch("/api/admin/menu", {
         method: "GET",
-        headers: { Authorization: `Bearer ${liveToken}`, Accept: "application/json" },
+        headers: { Authorization: `Bearer ${liveToken}`, "X-Admin-Access-Token": liveToken, Accept: "application/json" },
         cache: "no-store",
       });
       const data = await response.json();
@@ -106,7 +106,7 @@ export default function AdminPage() {
     try {
       const response = await fetch("/api/admin/menu", {
         method: editingMenuId === null ? "POST" : "PATCH",
-        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        headers: { Authorization: "Bearer " + token, "X-Admin-Access-Token": token, "Content-Type": "application/json" },
         body: JSON.stringify({ ...(editingMenuId === null ? {} : { id: editingMenuId }), name: menuForm.name.trim(), category: menuForm.category, price: Number(menuForm.price), is_available: menuForm.is_available }),
       });
       const data = await response.json();
@@ -126,7 +126,7 @@ export default function AdminPage() {
   async function toggleMenuAvailability(item: MenuItem) {
     if (!token) return; setMenuBusy(true); setMenuError(""); setMenuSuccess("");
     try {
-      const response = await fetch("/api/admin/menu", { method:"PATCH", headers:{ Authorization:"Bearer "+token, "Content-Type":"application/json" }, body:JSON.stringify({ id:item.id, is_available:!item.is_available }) });
+      const response = await fetch("/api/admin/menu", { method:"PATCH", headers:{ Authorization:"Bearer "+token, "X-Admin-Access-Token":token, "Content-Type":"application/json" }, body:JSON.stringify({ id:item.id, is_available:!item.is_available }) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not update availability");
       await loadMenu(token); setMenuSuccess(`${item.name} is now ${item.is_available ? "hidden" : "available"} on the website.`);
     } catch(err) { setMenuError(err instanceof Error ? err.message : "Availability update failed"); }
@@ -137,7 +137,7 @@ export default function AdminPage() {
     if (!token || !window.confirm(`Permanently delete ${item.name}? Existing order history will remain unchanged.`)) return;
     setMenuBusy(true); setMenuError(""); setMenuSuccess("");
     try {
-      const response = await fetch("/api/admin/menu?id="+item.id, { method:"DELETE", headers:{ Authorization:"Bearer "+token } });
+      const response = await fetch("/api/admin/menu?id="+item.id, { method:"DELETE", headers:{ Authorization:"Bearer "+token, "X-Admin-Access-Token":token } });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not delete menu item");
       await loadMenu(token); setMenuSuccess(`${item.name} deleted.`);
       if (editingMenuId === item.id) { setEditingMenuId(null); setMenuForm({ name:"", category:"breakfast", price:"", is_available:true }); }

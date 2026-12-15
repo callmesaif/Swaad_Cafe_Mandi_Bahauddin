@@ -24,8 +24,17 @@ async function checkAdmin(request: NextRequest): Promise<AuthCheck> {
   return Array.isArray(roles)&&roles.length===1?{ok:true}:{ok:false,reason:"authenticated_user_not_in_admin_allowlist"};
 }
 function denied(result:AuthCheck) {
-  if(result.ok)return NextResponse.json({error:"Unexpected authorization state."},{status:500});
-  return NextResponse.json({error:"Admin access required.",diagnostic:result.reason,upstreamStatus:result.upstreamStatus},{status:result.reason==="missing_server_environment_variable"?503:401});
+  if (result.ok === true) {
+    return NextResponse.json({ error: "Unexpected authorization state." }, { status: 500 });
+  }
+  return NextResponse.json(
+    {
+      error: "Admin access required.",
+      diagnostic: result.reason,
+      upstreamStatus: result.upstreamStatus,
+    },
+    { status: result.reason === "missing_server_environment_variable" ? 503 : 401 },
+  );
 }
 async function authorize(request:NextRequest) {
   if(!url||!serviceKey||!publishableKey)return NextResponse.json({error:"Admin service is not configured."},{status:503});

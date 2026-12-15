@@ -17,7 +17,7 @@ async function checkAdmin(request: NextRequest): Promise<AuthCheck> {
   const user = await userResponse.json();
   if (!user?.id) return {ok:false,reason:"supabase_auth_returned_no_user"};
   let roleResponse: Response;
-  try { roleResponse=await fetch(url+"/rest/v1/admin_users?user_id=eq."+encodeURIComponent(user.id)+"&select=user_id&limit=1",{headers:{apikey:serviceKey},cache:"no-store"}); }
+  try { roleResponse=await fetch(url+"/rest/v1/admin_users?user_id=eq."+encodeURIComponent(user.id)+"&select=user_id&limit=1",{headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey},cache:"no-store"}); }
   catch { return {ok:false,reason:"admin_allowlist_unreachable"}; }
   if (!roleResponse.ok) return {ok:false,reason:"admin_allowlist_query_failed",upstreamStatus:roleResponse.status};
   const roles=await roleResponse.json();
@@ -47,8 +47,9 @@ function validPrice(value:unknown):value is number { return typeof value==="numb
 
 export async function GET(request:NextRequest) {
   const deniedResponse=await authorize(request); if(deniedResponse)return deniedResponse;
-  const response=await fetch(url+"/rest/v1/menu_items?select=id,name,category,price,is_available&order=id.asc",{headers:{apikey:serviceKey},cache:"no-store"});
-  return NextResponse.json(await response.json(),{status:response.status});
+  const response=await fetch(url+"/rest/v1/menu_items?select=id,name,category,price,is_available&order=id.asc",{headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey},cache:"no-store"});
+  const raw=await response.text(); let data:any; try{data=raw?JSON.parse(raw):[]}catch{data={error:"Menu database returned an invalid response."}}
+  return NextResponse.json(data,{status:response.status});
 }
 export async function POST(request:NextRequest) {
   const deniedResponse=await authorize(request); if(deniedResponse)return deniedResponse;

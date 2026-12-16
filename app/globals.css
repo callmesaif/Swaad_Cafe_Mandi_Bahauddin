@@ -84,7 +84,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .mobile-menu { display: none; background: var(--md-surface-low); border: 0; border-radius: 999px; color: var(--md-primary); padding: 10px 14px; }
 
 .hero { height: min(760px, 86vh); min-height: 610px; background: #111; position: relative; overflow: hidden; color: #fff; display: flex; align-items: center; }
-.hero-photo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 17, 10, .88) 0%, rgba(8, 17, 10, .62) 48%, rgba(8, 17, 10, .12) 100%), url('https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=2200&q=90') center 48%/cover; transform: scale(1.02); }
+.hero-photo { position: absolute; inset: 0; overflow: hidden; background: #111; }
+.hero-photo picture,.hero-photo img { display:block; width:100%; height:100%; }
+.hero-photo img { object-fit:cover; object-position:center 48%; }
+.hero-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,17,10,.88) 0%, rgba(8,17,10,.62) 48%, rgba(8,17,10,.12) 100%); pointer-events:none; }
 .hero-content { position: relative; z-index: 1; margin-left: 9%; max-width: 680px; padding: 55px 24px 70px; animation: rise .8s ease both; }
 .hero-kicker { display: flex; align-items: center; gap: 12px; color: var(--gold-light); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 .hero-kicker i { height: 2px; width: 28px; background: var(--gold); }
@@ -141,7 +144,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .menu-footnote { text-align: center; color: #686b61; font-size: 10px; letter-spacing: .05em; margin-top: 28px; }
 
 .feature { display: grid; grid-template-columns: 1fr 1fr; background: #243f2d; color: #fff; }
-.feature-image { min-height: 480px; background: url('https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=1300&q=90') center/cover; }
+.feature-image { min-height: 480px; overflow:hidden; background:#d8d4c8; }\n.feature-image img { display:block; width:100%; height:100%; min-height:480px; object-fit:cover; }
 .feature-copy { padding: 80px clamp(35px, 8vw, 120px); display: flex; flex-direction: column; justify-content: center; }
 .feature-copy .eyebrow { color: #f0d98c; }
 .feature-copy h2 { margin: 20px 0; }
@@ -243,7 +246,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
   .food-info>p { font-size: 11px; min-height: 34px; }
   .add-button { font-size: 11px; }
   .feature { grid-template-columns: 1fr; }
-  .feature-image { min-height: 270px; }
+  .feature-image { min-height: 270px; }\n  .feature-image img { min-height:270px; }
   .feature-copy { padding: 54px 7vw; }
   .visit { padding: 72px 7vw; }
   .visit-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
@@ -352,11 +355,17 @@ body[data-language="ur"] .hero-ctas{flex-direction:row-reverse}
 body[data-language="ur"] .intro-line{flex-direction:row-reverse}
 body[data-language="ur"] .section-head{direction:rtl}
 body[data-language="ur"] .food-title{direction:rtl}
-body[data-language="ur"] .add-button{flex-direction:row-reverse;font-family:'Noto Nastaliq Urdu',serif}
+body[data-language="ur"] .add-button{flex-direction:row-reverse;font-family:'Jameel Noori Nastaleeq',serif}
 body[data-language="ur"] .visit-card a{direction:rtl}
 body[data-language="ur"] .footer{align-items:center;text-align:center}
 body[data-language="ur"] .cart-head,body[data-language="ur"] .cart-row,body[data-language="ur"] .cart-total,body[data-language="ur"] .checkout-form-head{direction:rtl}
-body[data-language="ur"] .checkout-form input,body[data-language="ur"] .checkout-form textarea,body[data-language="ur"] .checkout-form select{font-family:'Noto Nastaliq Urdu',serif;text-align:right}
+body[data-language="ur"] .checkout-form input,body[data-language="ur"] .checkout-form textarea,body[data-language="ur"] .checkout-form select{font-family:'Jameel Noori Nastaleeq',serif;text-align:right}
 body[data-language="ur"] .nav{direction:rtl}
-body[data-language="ur"] .admin-shell{font-family:'Noto Nastaliq Urdu',serif}
+body[data-language="ur"] .admin-shell{font-family:'Jameel Noori Nastaleeq',serif}
 @media(max-width:720px){.language-toggle{padding:8px 10px;font-size:11px}body[data-language="ur"] .hero-content{ text-align:right }}
+
+
+/* Keep below-the-fold sections out of the initial rendering work. */
+@supports (content-visibility:auto) {
+  .intro,.menu-section,.feature,.visit { content-visibility:auto; contain-intrinsic-size:auto 760px; }
+}

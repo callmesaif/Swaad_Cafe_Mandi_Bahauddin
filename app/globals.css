@@ -370,3 +370,65 @@ body[data-language="ur"] .admin-shell{font-family:'Jameel Noori Nastaleeq',serif
 @supports (content-visibility:auto) {
   .intro,.menu-section,.feature,.visit { content-visibility:auto; contain-intrinsic-size:auto 760px; }
 }
+
+
+/* Customer-facing action alignment polish — English + Urdu, desktop + mobile. */
+.header-actions{flex:0 0 auto;min-width:0;gap:clamp(8px,1.1vw,14px)}
+.order-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;white-space:nowrap;line-height:1.2;padding:10px 16px}
+.order-button span{margin:0;flex:0 0 22px;width:22px;height:22px;line-height:1}
+.hero-ctas{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero-ctas>a{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:12px;text-align:center;white-space:normal;line-height:1.35}
+.hero-ctas .gold-button{padding:14px 22px}
+.hero-ctas .outline-button{padding:13px 21px}
+.food-card{height:100%;display:flex;flex-direction:column}
+.food-photo{flex:0 0 auto}
+.food-info{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.food-title{min-height:44px}
+.food-title h3{overflow-wrap:anywhere}
+.food-info>p{flex:1}
+.add-button{min-height:48px;gap:12px;padding:8px 10px 8px 16px;line-height:1.35;text-align:start}
+.add-button span{flex:0 0 30px;width:30px;height:30px;line-height:1;display:grid;place-items:center}
+body[data-language="ur"] .header-actions{direction:rtl}
+body[data-language="ur"] .order-button{flex-direction:row;gap:9px}
+body[data-language="ur"] .hero-content{direction:rtl}
+body[data-language="ur"] .hero-ctas{direction:rtl;justify-content:flex-start}
+body[data-language="ur"] .hero-ctas>a{font-family:'Jameel Noori Nastaleeq',serif;letter-spacing:0}
+body[data-language="ur"] .add-button{direction:rtl;justify-content:space-between;text-align:right;gap:10px;padding:7px 10px 7px 14px;line-height:1.8}
+body[data-language="ur"] .food-title{align-items:center}
+@media(max-width:1000px){
+  .header{gap:12px}
+  .header-actions{gap:8px}
+  .nav a{padding-inline:9px}
+}
+@media(max-width:720px){
+  .header{gap:7px;padding-inline:4vw}
+  .header-actions{gap:7px}
+  .order-button{min-height:42px;padding:8px 11px;gap:7px;font-size:12px}
+  .order-button span{flex-basis:21px;width:21px;height:21px}
+  .language-toggle{min-height:40px}
+  .hero-ctas{width:100%;gap:9px;align-items:stretch}
+  .hero-ctas>a{flex:1 1 0;min-width:0;min-height:48px;padding:11px 12px;font-size:12px;gap:7px}
+  .hero-ctas .gold-button{padding-inline:12px}
+  .hero-ctas .outline-button{padding-inline:10px}
+  .food-info{min-height:190px}
+  .food-title{min-height:48px}
+  .add-button{min-height:46px;padding-inline:11px 8px}
+  .add-button span{flex-basis:29px;width:29px;height:29px}
+  body[data-language="ur"] .hero-ctas{justify-content:stretch}
+  body[data-language="ur"] .hero-ctas>a{font-size:12px;line-height:1.7}
+}
+@media(max-width:380px){
+  .header{padding-inline:3vw;gap:5px}
+  .logo{gap:6px}
+  .logo-image{width:36px;height:36px}
+  .logo-type b{font-size:20px}
+  .mobile-menu{margin-right:5px;padding:9px 11px}
+  .header-actions{gap:5px}
+  .order-button{padding:7px 9px;font-size:11px}
+  .language-toggle{padding:7px 8px;font-size:10px}
+  .hero-ctas{gap:7px}
+  .hero-ctas>a{font-size:11px;padding-inline:8px}
+  .food-info{padding:10px;min-height:188px}
+  .food-title h3{font-size:14px}
+  .add-button{font-size:10px;gap:6px;padding-inline:9px 7px}
+}
